@@ -10,11 +10,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Movie Night" />
   <meta name="theme-color" content="#11121a" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2" />
-  <link rel="manifest" href="manifest.json?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3" />
+  <link rel="manifest" href="manifest.json?v=3" />
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
   <!-- SheetJS for .xlsx / .xls spreadsheet imports -->
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
@@ -24,7 +24,7 @@
     <header class="app-header">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <img src="icon-192.png?v=2" alt="" />
+          <img src="icon-192.png?v=3" alt="" />
         </div>
         <div>
           <h1>Movie Night</h1>
@@ -70,7 +70,7 @@
           </div>
 
           <div class="pool-status">
-            <span id="pool-count-text">0 unwatched movies ready to roll</span>
+            <span id="pool-count-text">Loading movies…</span>
           </div>
         </div>
 
@@ -123,7 +123,7 @@
 
       <!-- TAB 2: MOVIE LIBRARY -->
       <section id="tab-library" class="tab-panel" role="tabpanel">
-        <!-- Sample Banner (auto-hidden when no sample movies remain) -->
+        <!-- Sample Banner -->
         <div id="sample-banner" class="sample-banner hidden">
           <span>✨ Starter sample movies are loaded so you can try the app right away.</span>
           <button id="btn-clear-samples" class="btn btn-ghost btn-sm" type="button">Clear Sample Movies</button>
@@ -180,6 +180,10 @@
         </div>
       </section>
     </main>
+
+    <footer class="app-footer">
+      <span>Movie Night v3</span>
+    </footer>
   </div>
 
   <!-- MODAL: ADD / EDIT MOVIE -->
@@ -242,14 +246,17 @@
           </label>
         </div>
 
-        <!-- File Mode -->
+        <!-- File Mode (no restrictive accept attribute so iPad Files never grays out CSV/TXT/XLSX) -->
         <div id="import-panel-file" class="import-panel">
-          <label class="dropzone" for="import-file-input">
-            <input id="import-file-input" type="file" accept=".txt,.csv,.xlsx,.xls,text/plain,text/csv" />
+          <div class="dropzone" id="import-dropzone">
+            <input id="import-file-input" class="sr-file-input" type="file" />
             <div class="dropzone-icon">📄</div>
-            <div class="dropzone-title">Tap to choose a .TXT, .CSV, .XLSX, or .XLS file</div>
+            <div class="dropzone-title">Choose a .TXT, .CSV, .XLSX, or .XLS file</div>
             <div class="dropzone-sub">Auto-detects Title, Category, and Filter columns. Plain one-title-per-line files also work.</div>
-          </label>
+            <button id="btn-choose-import-file" type="button" class="btn btn-primary btn-sm" style="margin-top: 12px;">
+              📂 Browse Files
+            </button>
+          </div>
           <div class="template-row">
             <span class="muted">Need an example?</span>
             <button id="btn-sample-csv" type="button" class="btn btn-ghost btn-sm">⬇ Sample CSV</button>
@@ -351,10 +358,8 @@
         </p>
         <div class="backup-actions">
           <button id="btn-export-json" type="button" class="btn btn-primary">⬇ Export JSON Backup</button>
-          <label class="btn btn-secondary file-btn">
-            ⬆ Restore JSON Backup
-            <input id="input-restore-json" type="file" accept=".json,application/json" />
-          </label>
+          <button id="btn-choose-backup-file" type="button" class="btn btn-secondary">⬆ Restore JSON Backup File</button>
+          <input id="input-restore-json" class="sr-file-input" type="file" />
         </div>
       </div>
       <div class="modal-footer">
@@ -366,9 +371,9 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <!-- App Modules -->
-  <script src="js/storage.js"></script>
-  <script src="js/importer.js"></script>
-  <script src="js/app.js"></script>
+  <!-- App Modules (flat in root folder for reliable GitHub Pages upload) -->
+  <script src="storage.js?v=3"></script>
+  <script src="importer.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

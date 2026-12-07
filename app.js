@@ -4,23 +4,20 @@
 (function () {
   let state = MovieStorage.load();
 
-  // Active UI state
   let activeTab = "pick";
   let pickCategory = "ALL";
-  let pickFilterMode = "all"; // 'all' | 'no-filter' | 'requires-filter'
+  let pickFilterMode = "all";
   let currentPickId = null;
   let isRolling = false;
   let pendingImportItems = [];
   let modalFilterValue = false;
 
-  // DOM References
   const el = {
     tabBtns: document.querySelectorAll(".tab-btn"),
     tabPanels: document.querySelectorAll(".tab-panel"),
     badgeUnwatched: document.getElementById("badge-unwatched"),
     badgeWatched: document.getElementById("badge-watched"),
 
-    // Tonight's Pick
     pickCatPills: document.getElementById("pick-category-pills"),
     pickFilterPills: document.getElementById("pick-filter-pills"),
     poolCountText: document.getElementById("pool-count-text"),
@@ -37,7 +34,6 @@
     btnRollAgain: document.getElementById("btn-roll-again"),
     btnMarkWatched: document.getElementById("btn-mark-watched"),
 
-    // Library
     sampleBanner: document.getElementById("sample-banner"),
     btnClearSamples: document.getElementById("btn-clear-samples"),
     btnOpenAdd: document.getElementById("btn-open-add"),
@@ -49,7 +45,6 @@
     libraryList: document.getElementById("library-list"),
     libraryEmpty: document.getElementById("library-empty"),
 
-    // Watched
     watchedProgressText: document.getElementById("watched-progress-text"),
     watchedProgressBar: document.getElementById("watched-progress-bar"),
     btnOpenReset: document.getElementById("btn-open-reset"),
@@ -58,7 +53,6 @@
     watchedList: document.getElementById("watched-list"),
     watchedEmpty: document.getElementById("watched-empty"),
 
-    // Add/Edit Modal
     modalMovie: document.getElementById("modal-movie"),
     modalMovieTitle: document.getElementById("modal-movie-title"),
     formMovie: document.getElementById("form-movie"),
@@ -67,13 +61,14 @@
     movieCategoryInput: document.getElementById("movie-category-input"),
     movieFilterSegment: document.getElementById("movie-filter-segment"),
 
-    // Import Modal
     modalImport: document.getElementById("modal-import"),
     importTabs: document.querySelectorAll(".import-tab"),
     importPanelFile: document.getElementById("import-panel-file"),
     importPanelPaste: document.getElementById("import-panel-paste"),
     importDefaultCat: document.getElementById("import-default-category"),
     importDefaultFilter: document.getElementById("import-default-filter"),
+    importDropzone: document.getElementById("import-dropzone"),
+    btnChooseImportFile: document.getElementById("btn-choose-import-file"),
     importFileInput: document.getElementById("import-file-input"),
     importPasteInput: document.getElementById("import-paste-input"),
     btnParsePaste: document.getElementById("btn-parse-paste"),
@@ -85,24 +80,21 @@
     importPreviewBody: document.getElementById("import-preview-body"),
     btnConfirmImport: document.getElementById("btn-confirm-import"),
 
-    // Categories Modal
     modalCategories: document.getElementById("modal-categories"),
     formAddCategory: document.getElementById("form-add-category"),
     newCategoryInput: document.getElementById("new-category-input"),
     categoriesManageList: document.getElementById("categories-manage-list"),
 
-    // Reset Modal
     modalReset: document.getElementById("modal-reset"),
     resetScopeSelect: document.getElementById("reset-scope-select"),
     btnConfirmReset: document.getElementById("btn-confirm-reset"),
 
-    // Backup Modal
     btnBackupOpen: document.getElementById("btn-backup-open"),
     modalBackup: document.getElementById("modal-backup"),
     btnExportJson: document.getElementById("btn-export-json"),
+    btnChooseBackupFile: document.getElementById("btn-choose-backup-file"),
     inputRestoreJson: document.getElementById("input-restore-json"),
 
-    // Toast
     toast: document.getElementById("toast")
   };
 
@@ -151,7 +143,6 @@
   }
 
   function renderCategorySelects() {
-    // Library & Watched category filters
     const filterSelects = [el.libraryCatFilter, el.watchedCatFilter];
     filterSelects.forEach((sel) => {
       const prev = sel.value || "ALL";
@@ -160,7 +151,6 @@
       sel.value = state.categories.includes(prev) ? prev : "ALL";
     });
 
-    // Add/Edit & Import default category selects
     const singleSelects = [el.movieCategoryInput, el.importDefaultCat];
     singleSelects.forEach((sel) => {
       const prev = sel.value;
@@ -169,7 +159,6 @@
     });
   }
 
-  /* ================= TONIGHT'S PICK ================= */
   function renderPickSection() {
     if (pickCategory !== "ALL" && !state.categories.includes(pickCategory)) {
       pickCategory = "ALL";
@@ -238,14 +227,12 @@
     el.btnRoll.disabled = true;
     showReelState("spinning");
 
-    // Pick final winner (avoid immediate repeat when pool > 1)
     let candidates = pool;
     if (pool.length > 1 && currentPickId) {
       candidates = pool.filter((m) => m.id !== currentPickId);
     }
     const winner = candidates[Math.floor(Math.random() * candidates.length)];
 
-    // Animated reel deceleration
     const totalSteps = pool.length === 1 ? 6 : 16;
     let step = 0;
 
@@ -270,7 +257,6 @@
     nextTick();
   }
 
-  /* ================= LIBRARY ================= */
   function renderLibrarySection() {
     const hasSamples = state.movies.some((m) => m.isSample);
     el.sampleBanner.classList.toggle("hidden", !hasSamples);
@@ -290,7 +276,6 @@
     el.libraryList.innerHTML = list.map((m) => renderMovieCard(m, false)).join("");
   }
 
-  /* ================= WATCHED ================= */
   function renderWatchedSection() {
     const total = state.movies.length;
     const watchedAll = state.movies.filter((m) => m.watched);
@@ -342,7 +327,6 @@
     `;
   }
 
-  /* ================= MODALS ================= */
   function openModal(modalEl) {
     modalEl.classList.remove("hidden");
   }
@@ -409,7 +393,6 @@
     el.resetScopeSelect.innerHTML = options.join("");
   }
 
-  /* ================= IMPORT LOGIC ================= */
   function resetImportModal() {
     pendingImportItems = [];
     el.importFileInput.value = "";
@@ -453,7 +436,6 @@
     el.btnConfirmImport.textContent = `Import ${newItems.length} Movie${newItems.length === 1 ? "" : "s"}`;
   }
 
-  /* ================= EVENT LISTENERS ================= */
   // Tabs
   el.tabBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -538,7 +520,6 @@
     ctrl.addEventListener("change", renderWatchedSection);
   });
 
-  // Card action delegation (Library & Watched)
   function handleCardClick(e) {
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
@@ -577,7 +558,6 @@
   el.libraryList.addEventListener("click", handleCardClick);
   el.watchedList.addEventListener("click", handleCardClick);
 
-  // Add / Edit Movie Form
   el.movieFilterSegment.addEventListener("click", (e) => {
     const btn = e.target.closest(".seg-btn");
     if (!btn) return;
@@ -625,6 +605,24 @@
       el.importPanelFile.classList.toggle("hidden", mode !== "file");
       el.importPanelPaste.classList.toggle("hidden", mode !== "paste");
     });
+  });
+
+  // Explicit iPad-friendly file picker triggers
+  el.btnChooseImportFile.addEventListener("click", (e) => {
+    e.stopPropagation();
+    el.importFileInput.value = "";
+    el.importFileInput.click();
+  });
+
+  el.importDropzone.addEventListener("click", (e) => {
+    if (e.target.closest("button")) return;
+    el.importFileInput.value = "";
+    el.importFileInput.click();
+  });
+
+  el.btnChooseBackupFile.addEventListener("click", () => {
+    el.inputRestoreJson.value = "";
+    el.inputRestoreJson.click();
   });
 
   el.importFileInput.addEventListener("change", async (e) => {
@@ -779,6 +777,5 @@
     });
   });
 
-  // Initial render
   renderAll();
 })();

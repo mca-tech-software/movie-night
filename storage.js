@@ -1,6 +1,5 @@
 /**
  * Movie Night — Storage & State Layer
- * Handles localStorage persistence, default categories, starter samples, and JSON backups.
  */
 window.MovieStorage = (function () {
   const STORAGE_KEY = "movie_night_app_v2";
@@ -57,19 +56,18 @@ window.MovieStorage = (function () {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (!saved) {
         const fresh = { categories: [...DEFAULT_CATEGORIES], movies: getStarterMovies() };
-        localStorage.setItem(MIGRATION_KEY, "1");
+        try { localStorage.setItem(MIGRATION_KEY, "1"); } catch (_) {}
         save(fresh);
         return fresh;
       }
       const state = normalizeState(JSON.parse(saved));
-      // One-time auto-add "Christmas Movies" for existing v1 users without overwriting their library
       if (!localStorage.getItem(MIGRATION_KEY)) {
         const hasChristmas = state.categories.some((c) => c.toLowerCase() === "christmas movies");
         if (!hasChristmas) {
           state.categories.push("Christmas Movies");
           save(state);
         }
-        localStorage.setItem(MIGRATION_KEY, "1");
+        try { localStorage.setItem(MIGRATION_KEY, "1"); } catch (_) {}
       }
       return state;
     } catch (err) {
@@ -89,7 +87,7 @@ window.MovieStorage = (function () {
   function exportJson(state) {
     const payload = {
       app: "Movie Night",
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       categories: state.categories,
       movies: state.movies
